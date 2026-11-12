@@ -31,10 +31,11 @@ Timezone tz(dstRule, stdRule);
 
 void setup()
 {
-    // set the system time to UTC
-    // warning: assumes that compileTime() returns US EST
-    // adjust the following line accordingly if you're in another time zone
-    setTime(compileTime() + 300 * 60);
+    // set the system time to UTC. compileTime() returns a time_t value
+    // which is the local time the sketch was compiled. convert this
+    // to UTC by adding the negative of the appropriate offset value
+    // from the above rules, e.g. +300 for US EST.
+    setTime(compileTime() + 300 * static_cast<time_t>(60));
 
     // get tzIndex from eeprom and ensure that it's valid
     tzIndex = eeprom_read_byte( &ee_tzIndex );

@@ -35,10 +35,11 @@ TimeChangeRule* tcr;            //pointer to the time change rule, use to get TZ
 
 void setup()
 {
-    // set the system time to UTC
-    // warning: assumes that compileTime() returns US EST
-    // adjust the following line accordingly if you're in another time zone
-    setTime(compileTime() + 300 * 60);
+    // set the system time to UTC. compileTime() returns a time_t value
+    // which is the local time the sketch was compiled. convert this
+    // to UTC by adding the negative of the appropriate offset value
+    // from the above rules, e.g. +300 for US EST.
+    setTime(compileTime() + 300 * static_cast<time_t>(60));
 
     btn.begin();
     Serial.begin(115200);

@@ -10,6 +10,11 @@
 
 #include <Timezone.h>    // https://github.com/JChristensen/Timezone
 
+// New Zealand Time Zone (Auckland)
+TimeChangeRule nzEDT = {"NZDT", Last, Sun, Sep, 2, 780};    // UTC + 13 hours
+TimeChangeRule nzEST = {"NZST", First, Sun, Apr, 1, 720};   // UTC + 12 hours
+Timezone nzET(nzEDT, nzEST);
+
 // Australia Eastern Time Zone (Sydney, Melbourne)
 TimeChangeRule aEDT = {"AEDT", First, Sun, Oct, 2, 660};    // UTC + 11 hours
 TimeChangeRule aEST = {"AEST", First, Sun, Apr, 3, 600};    // UTC + 10 hours
@@ -59,17 +64,19 @@ Timezone usPT(usPDT, usPST);
 void setup()
 {
     Serial.begin(115200);
-    
-    // set the system time to UTC
-    // warning: assumes that compileTime() returns US EDT
-    // adjust the following line accordingly if you're in another time zone
-    setTime(compileTime() + 240 * 60);
+
+    // set the system time to UTC. compileTime() returns a time_t value
+    // which is the local time the sketch was compiled. convert this
+    // to UTC by adding the negative of the appropriate offset value
+    // from the above rules, e.g. +300 for US EST, or -780 for NZDT.
+    setTime(compileTime() - 780 * static_cast<time_t>(60));
 }
 
 void loop()
 {
     time_t utc = now();
     Serial.println();
+    printDateTime(nzET, utc, "Auckland");
     printDateTime(ausET, utc, "Sydney");
     printDateTime(tzMSK, utc, " Moscow");
     printDateTime(CE, utc, "Paris");
@@ -120,4 +127,3 @@ void printDateTime(Timezone tz, time_t utc, const char *descr)
     Serial.print(' ');
     Serial.println(descr);
 }
-
